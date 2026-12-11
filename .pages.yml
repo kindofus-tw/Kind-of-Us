@@ -1,0 +1,135 @@
+# Pages CMS 後台設定（https://app.pagescms.org）
+# 登入後台後看到的「公益單位」「社會議題文章」「網站文字」選單，都由這個檔案定義。
+
+media:
+  input: images/uploads
+  output: /images/uploads
+  categories: [image]
+  rename: safe
+
+content:
+  - name: orgs
+    label: 公益單位
+    type: file
+    path: content/orgs.json
+    format: json
+    fields:
+      - name: orgs
+        label: 單位（可新增、刪除、拖曳排序）
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}｜{city}"
+        fields:
+          - { name: name, label: 單位名稱, type: string, required: true }
+          - name: type
+            label: 類別
+            type: select
+            default: 兒少
+            options:
+              values:
+                - { name: 兒少, label: 兒少教育 }
+                - { name: 長者, label: 長者照護 }
+                - { name: 身障, label: 身心障礙 }
+                - { name: 動物, label: 動物保護 }
+                - { name: 環境, label: 環境生態 }
+                - { name: 綜合, label: 綜合社福 }
+          - { name: city, label: 縣市, type: string, description: "例如：台北、台中、高雄" }
+          - name: fund_avg
+            label: 年均募款（單位：億）
+            type: number
+            description: "例如 28 代表 28 億、0.5 代表 5,000 萬。留空則卡片不顯示數字。"
+          - { name: fund_year, label: 募款數字的年度, type: string, description: "例如：2024 年度" }
+          - { name: url, label: 官網網址, type: string, description: "https:// 開頭" }
+          - { name: donate_url, label: 捐款頁面網址, type: string, description: "https:// 開頭，可留空" }
+          - { name: description, label: 簡介, type: text }
+          - name: sources
+            label: 資料來源（可多筆）
+            type: object
+            list: true
+            fields:
+              - { name: title, label: 來源名稱, type: string }
+              - { name: url, label: 來源網址, type: string }
+          - name: updated
+            label: 資料更新日期
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - { name: published, label: 顯示在網站上, type: boolean, default: true }
+
+  - name: posts
+    label: 社會議題文章
+    type: collection
+    path: content/posts
+    format: json
+    filename: "{year}{month}{day}-{hour}{minute}.json"
+    view:
+      fields: [title, date, cat, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: 標題, type: string, required: true }
+      - name: date
+        label: 日期
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: cat
+        label: 分類
+        type: string
+        default: 議題觀察
+        description: 例如：拜訪心得、捐款思考、議題觀察、觀察筆記
+      - { name: org, label: 相關單位, type: string, description: 可留空 }
+      - { name: excerpt, label: 摘要, type: text, description: 一兩句話的重點，會顯示在文章列表。 }
+      - name: body
+        label: 內文
+        type: rich-text
+        description: 用「標題 2」做小標題。可以插入圖片。
+        options:
+          format: markdown
+      - { name: draft, label: 草稿（打勾 = 先不公開）, type: boolean, default: false }
+
+  - name: site
+    label: 網站文字
+    type: file
+    path: content/site.json
+    format: json
+    fields:
+      - name: hero
+        label: 主視覺（最上方）
+        type: object
+        fields:
+          - { name: desc, label: 標語下方的說明, type: text }
+      - name: about
+        label: 關於
+        type: object
+        fields:
+          - { name: headline, label: 大標題（換行請按 Enter）, type: text }
+          - { name: p1, label: 第一段, type: text }
+          - { name: p2, label: 第二段, type: text }
+          - { name: p3, label: 第三段, type: text }
+          - name: values
+            label: 四個信念
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
+            fields:
+              - { name: title, label: 信念, type: string }
+              - { name: desc, label: 補充說明（可留空）, type: text }
+          - { name: quote, label: 引言, type: text }
+          - { name: cite, label: 引言出處, type: string }
+      - name: contact
+        label: 聯繫
+        type: object
+        fields:
+          - { name: headline, label: 大標題（換行請按 Enter）, type: text }
+          - { name: body, label: 說明文字, type: text }
+          - { name: email, label: Email, type: string }
+          - { name: ig, label: Instagram（含 @）, type: string }
+          - { name: location, label: 地點, type: string }

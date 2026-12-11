@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" defer></script>
 </head>
 <body>
 
@@ -27,7 +28,6 @@
       <a href="#orgs">公益單位</a>
       <a href="#posts">社會議題</a>
       <a href="#contact">聯繫</a>
-      <span class="nav-auth" id="nav-auth"></span>
     </div>
   </nav>
   <div class="hero-body">
@@ -104,23 +104,7 @@
 <section class="section" id="posts">
   <div class="section-head">
     <h2 class="display-lg">社會議題分享</h2>
-    <button class="btn" type="button" id="compose-btn">撰寫文章</button>
   </div>
-
-  <form class="compose" id="compose" hidden>
-    <label><span class="label">標題</span><input id="p-title" maxlength="120" required></label>
-    <div class="compose-row">
-      <label><span class="label">分類</span>
-        <select id="p-cat"><option>拜訪心得</option><option>捐款思考</option><option>議題觀察</option><option>觀察筆記</option></select>
-      </label>
-      <label><span class="label">相關單位（選填）</span><input id="p-org" maxlength="60"></label>
-    </div>
-    <label><span class="label">內文</span><textarea id="p-body" rows="6" required></textarea></label>
-    <div class="compose-actions">
-      <button class="btn" type="submit">發佈</button>
-      <button class="btn ghost" type="button" id="compose-cancel">取消</button>
-    </div>
-  </form>
 
   <div class="post-list" id="post-list"></div>
 </section>
@@ -166,23 +150,8 @@
   <div id="post-dialog-body"></div>
 </dialog>
 
-<!-- 登入 / 加入 -->
-<dialog class="org-dialog auth-dialog" id="auth-dialog">
-  <button class="dialog-close" type="button" aria-label="關閉">×</button>
-  <div class="auth-tabs">
-    <button type="button" class="chip" id="tab-login" aria-pressed="true">登入</button>
-    <button type="button" class="chip" id="tab-signup" aria-pressed="false">加入</button>
-  </div>
-  <form id="auth-form" class="contact-form flat">
-    <label><span class="label">電子信箱</span><input type="email" id="a-email" required autocomplete="email"></label>
-    <label><span class="label">密碼</span><input type="password" id="a-pw" required minlength="6" placeholder="至少 6 個字元" autocomplete="current-password"></label>
-    <p class="form-msg" id="auth-msg" hidden></p>
-    <button type="submit" class="btn" id="auth-submit">登入</button>
-  </form>
-</dialog>
-
 <div class="toast" id="toast" role="status"></div>
 
-<script src="js/main.js"></script>
+<script src="js/main.js" defer></script>
 </body>
 </html>

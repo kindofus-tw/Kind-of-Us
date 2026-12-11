@@ -197,3 +197,10 @@ button { font: inherit; }
   .nav-auth { margin: 6px 0 0; }
   .compose { padding: 22px 20px; }
 }
+
+/* 文章內文（Pages CMS rich-text） */
+.post-body { font-size: 15px; line-height: 1.85; }
+.post-body h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; color: var(--ink); margin: 28px 0 10px; }
+.post-body img { margin: 16px 0; }
+.post-body a { color: var(--forest); }
+.org-dialog { max-height: 86vh; overflow-y: auto; }
