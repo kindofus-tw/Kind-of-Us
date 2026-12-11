@@ -362,6 +362,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_74i7hvw4DAYA-70fI3J6XQ_FYA5Sz7N';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null, editingOrgId = null, editingPostId = null;
+// 把資料庫內容轉成安全文字，避免有人在標題或內容裡塞入程式碼
+const esc = v => String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 
 sb.auth.getSession().then(({data:{session}}) => { if(session) enterAdmin(session.user); });
 
@@ -375,7 +377,16 @@ async function doLogin() {
   if(error){ errEl.textContent='信箱或密碼錯誤，請確認後再試。'; errEl.style.display='block'; return; }
   enterAdmin(data.user);
 }
-function enterAdmin(user) {
+async function enterAdmin(user) {
+  // 只有 Supabase admins 名單裡的帳號能進後台（資料庫權限也同樣限制）
+  const {data:isAdmin, error:admErr} = await sb.rpc('is_admin');
+  if(admErr || !isAdmin){
+    await sb.auth.signOut();
+    const errEl = document.getElementById('login-err');
+    errEl.textContent = '這個帳號沒有後台權限。';
+    errEl.style.display = 'block';
+    return;
+  }
   currentUser = user;
   document.getElementById('login-screen').classList.add('hidden');
   document.getElementById('admin-wrap').classList.remove('hidden');
@@ -417,14 +428,14 @@ function renderOrgsTable() {
   if(!allOrgs.length){ tbody.innerHTML='<tr><td colspan="6"><div class="empty-msg">尚無資料。點「新增單位」開始建立。</div></td></tr>'; return; }
   tbody.innerHTML = allOrgs.map(o=>`
     <tr>
-      <td class="td-name">${o.name}</td>
-      <td><span class="tag-badge">${TYPE_LABELS[o.type]||o.type}</span></td>
-      <td class="td-mono">${o.city||''}</td>
+      <td class="td-name">${esc(o.name)}</td>
+      <td><span class="tag-badge">${esc(TYPE_LABELS[o.type]||o.type)}</span></td>
+      <td class="td-mono">${esc(o.city)}</td>
       <td class="td-mono">${fmtFund(o.fund_avg)}</td>
-      <td class="td-desc">${o.description||''}</td>
+      <td class="td-desc">${esc(o.description)}</td>
       <td><div class="td-actions">
-        <button class="btn btn-ghost btn-sm" onclick="editOrg('${o.id}')">編輯</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteOrg('${o.id}',\`${(o.name||'').replace(/`/g,'')}\`)">刪除</button>
+        <button class="btn btn-ghost btn-sm" onclick="editOrg('${esc(o.id)}')">編輯</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteOrg('${esc(o.id)}',this.dataset.name)" data-name="${esc(o.name)}">刪除</button>
       </div></td>
     </tr>
   `).join('');
@@ -492,13 +503,13 @@ function renderPostsTable() {
   if(!allPosts.length){ tbody.innerHTML='<tr><td colspan="5"><div class="empty-msg">尚無文章。</div></td></tr>'; return; }
   tbody.innerHTML = allPosts.map(p=>`
     <tr>
-      <td class="td-name" style="max-width:200px">${p.title}</td>
-      <td><span class="tag-badge">${p.cat||''}</span></td>
-      <td class="td-mono">${p.org||'—'}</td>
+      <td class="td-name" style="max-width:200px">${esc(p.title)}</td>
+      <td><span class="tag-badge">${esc(p.cat)}</span></td>
+      <td class="td-mono">${esc(p.org||'—')}</td>
       <td class="td-mono">${(p.created_at||'').slice(0,10)}</td>
       <td><div class="td-actions">
-        <button class="btn btn-ghost btn-sm" onclick="editPost('${p.id}')">編輯</button>
-        <button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}',\`${(p.title||'').replace(/`/g,'')}\`)">刪除</button>
+        <button class="btn btn-ghost btn-sm" onclick="editPost('${esc(p.id)}')">編輯</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePost('${esc(p.id)}',this.dataset.title)" data-title="${esc(p.title)}">刪除</button>
       </div></td>
     </tr>
   `).join('');
@@ -508,7 +519,7 @@ function renderDashPosts() {
   const recent = allPosts.slice(0,5);
   if(!recent.length){ el.innerHTML='<div class="empty-msg">尚無文章</div>'; return; }
   el.innerHTML = `<table><thead><tr><th>標題</th><th>分類</th><th>日期</th></tr></thead><tbody>${
-    recent.map(p=>`<tr><td class="td-name">${p.title}</td><td><span class="tag-badge">${p.cat||''}</span></td><td class="td-mono">${(p.created_at||'').slice(0,10)}</td></tr>`).join('')
+    recent.map(p=>`<tr><td class="td-name">${esc(p.title)}</td><td><span class="tag-badge">${esc(p.cat)}</span></td><td class="td-mono">${esc((p.created_at||'').slice(0,10))}</td></tr>`).join('')
   }</tbody></table>`;
 }
 function togglePostCompose() {
@@ -571,8 +582,8 @@ function initValuesEditor() {
   const el = document.getElementById('values-editor');
   el.innerHTML = VALUE_DEFAULTS.map((v,i)=>`
     <div class="field-row" style="margin-bottom:.75rem">
-      <div class="field-group"><label class="field-label">信念 ${i+1} 標題</label><input class="field-input" id="val-title-${i}" value="${v.title}"></div>
-      <div class="field-group"><label class="field-label">說明文字</label><input class="field-input" id="val-desc-${i}" value="${v.desc}"></div>
+      <div class="field-group"><label class="field-label">信念 ${i+1} 標題</label><input class="field-input" id="val-title-${i}" value="${esc(v.title)}"></div>
+      <div class="field-group"><label class="field-label">說明文字</label><input class="field-input" id="val-desc-${i}" value="${esc(v.desc)}"></div>
     </div>
   `).join('');
 }
